@@ -1,0 +1,455 @@
+basePath: /api/v1
+definitions:
+  models.CreateTodoRequest:
+    properties:
+      description:
+        description: Описание задачи, необязательное поле, до 1000 символов
+        example: Свести цифры за квартал
+        maxLength: 1000
+        type: string
+      done:
+        description: Признак выполнения задачи, по умолчанию false
+        example: false
+        type: boolean
+      title:
+        description: Название задачи, обязательное поле, до 200 символов
+        example: Подготовить отчёт
+        maxLength: 200
+        type: string
+      user_id:
+        description: Идентификатор пользователя-владельца задачи, обязательное поле
+        example: 1
+        type: integer
+    required:
+    - title
+    - user_id
+    type: object
+  models.CreateUserRequest:
+    properties:
+      email:
+        description: Адрес электронной почты, обязательное поле, должен быть валидным
+          email
+        example: ivan.petrov@example.com
+        type: string
+      name:
+        description: Имя пользователя, обязательное поле, до 100 символов
+        example: Иван Петров
+        maxLength: 100
+        type: string
+    required:
+    - email
+    - name
+    type: object
+  models.ErrorResponse:
+    properties:
+      error:
+        description: 'Машинный код ошибки: bad_request, not_found'
+        type: string
+      message:
+        description: Текст ошибки для человека
+        type: string
+    type: object
+  models.Todo:
+    properties:
+      created_at:
+        description: Дата и время создания задачи в формате RFC 3339
+        example: "2026-12-23T10:00:00Z"
+        type: string
+      description:
+        description: Подробное описание задачи, до 1000 символов
+        example: Свести цифры за квартал и проверить расхождения
+        type: string
+      done:
+        description: Признак выполнения задачи
+        example: false
+        type: boolean
+      id:
+        description: Уникальный идентификатор задачи, назначается сервером
+        example: 1
+        type: integer
+      title:
+        description: Краткое название задачи, до 200 символов
+        example: Подготовить отчёт
+        type: string
+      updated_at:
+        description: Дата и время последнего изменения задачи в формате RFC 3339
+        example: "2026-12-23T10:05:00Z"
+        type: string
+      user_id:
+        description: Идентификатор пользователя-владельца задачи
+        example: 1
+        type: integer
+    type: object
+  models.TodoResponse:
+    properties:
+      data:
+        allOf:
+        - $ref: '#/definitions/models.Todo'
+        description: Данные задачи
+      success:
+        description: Признак успешного выполнения операции
+        example: true
+        type: boolean
+    type: object
+  models.TodosResponse:
+    properties:
+      data:
+        description: Список задач; пустой массив, если задач ещё нет
+        items:
+          $ref: '#/definitions/models.Todo'
+        type: array
+      success:
+        description: Признак успешного выполнения операции
+        example: true
+        type: boolean
+    type: object
+  models.UpdateTodoRequest:
+    properties:
+      description:
+        description: Новое описание задачи, до 1000 символов
+        example: Свести цифры за квартал и отправить в бухгалтерию
+        maxLength: 1000
+        type: string
+      done:
+        description: Новый признак выполнения задачи
+        example: true
+        type: boolean
+      title:
+        description: Новое название задачи, до 200 символов
+        example: Подготовить отчёт к пятнице
+        maxLength: 200
+        type: string
+    type: object
+  models.UpdateUserRequest:
+    properties:
+      email:
+        description: Новый адрес электронной почты, должен быть валидным email
+        example: ivan.petrov@example.org
+        type: string
+      name:
+        description: Новое имя пользователя, до 100 символов
+        example: Иван Петров-Сидоров
+        maxLength: 100
+        type: string
+    type: object
+  models.User:
+    properties:
+      created_at:
+        description: Дата и время создания записи в формате RFC 3339
+        example: "2026-12-23T10:00:00Z"
+        type: string
+      email:
+        description: Адрес электронной почты пользователя
+        example: ivan.petrov@example.com
+        type: string
+      id:
+        description: Уникальный идентификатор пользователя, назначается сервером
+        example: 1
+        type: integer
+      name:
+        description: Имя пользователя, до 100 символов
+        example: Иван Петров
+        type: string
+    type: object
+  models.UserResponse:
+    properties:
+      data:
+        allOf:
+        - $ref: '#/definitions/models.User'
+        description: Данные пользователя
+      success:
+        description: Признак успешного выполнения операции
+        example: true
+        type: boolean
+    type: object
+  models.UsersResponse:
+    properties:
+      data:
+        description: Список пользователей; пустой массив, если пользователей ещё нет
+        items:
+          $ref: '#/definitions/models.User'
+        type: array
+      success:
+        description: Признак успешного выполнения операции
+        example: true
+        type: boolean
+    type: object
+host: localhost:8080
+info:
+  contact:
+    name: Нина Юрченко
+    url: https://github.com/NMYurchenko-max
+  description: |-
+    REST API для управления пользователями и задачами (учебный проект курса «Нейросети для разработчиков»).
+    Данные хранятся в памяти процесса и теряются при перезапуске сервиса; аутентификации нет.
+    Ответы при успехе приходят в конверте success/data, при ошибке — в формате error/message.
+  license:
+    name: MIT
+  title: Todo API
+  version: 1.0.0
+paths:
+  /todos:
+    get:
+      description: |-
+        Возвращает все задачи, созданные с момента запуска сервиса.
+        Данные хранятся в памяти процесса: после перезапуска список пуст.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Список задач (может быть пустым)
+          schema:
+            $ref: '#/definitions/models.TodosResponse'
+      summary: Список задач
+      tags:
+      - todos
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Создаёт задачу и возвращает её вместе с назначенным сервером идентификатором.
+        Поле user_id сохраняется как есть: существование пользователя с таким идентификатором не проверяется.
+      parameters:
+      - description: Данные новой задачи
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateTodoRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Задача создана
+          schema:
+            $ref: '#/definitions/models.TodoResponse'
+        "400":
+          description: Тело запроса не является корректным JSON
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Создать задачу
+      tags:
+      - todos
+  /todos/{id}:
+    delete:
+      description: Удаляет задачу по идентификатору. При успехе возвращает 204 без
+        тела ответа.
+      parameters:
+      - description: Идентификатор задачи
+        example: 1
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: Задача удалена, тело ответа пустое
+        "400":
+          description: Идентификатор не является числом
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Задача с таким идентификатором не найдена
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Удалить задачу
+      tags:
+      - todos
+    get:
+      description: Возвращает одну задачу по её идентификатору.
+      parameters:
+      - description: Идентификатор задачи
+        example: 1
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Задача найдена
+          schema:
+            $ref: '#/definitions/models.TodoResponse'
+        "400":
+          description: Идентификатор не является числом
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Задача с таким идентификатором не найдена
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Задача по идентификатору
+      tags:
+      - todos
+    put:
+      consumes:
+      - application/json
+      description: |-
+        Обновляет переданные поля задачи. Поля, которых нет в теле запроса, остаются без изменений.
+        Дата изменения updated_at обновляется всегда.
+      parameters:
+      - description: Идентификатор задачи
+        example: 1
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Поля, которые нужно изменить
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateTodoRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Задача обновлена
+          schema:
+            $ref: '#/definitions/models.TodoResponse'
+        "400":
+          description: Идентификатор не является числом или тело запроса не является
+            корректным JSON
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Задача с таким идентификатором не найдена
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Обновить задачу
+      tags:
+      - todos
+  /users:
+    get:
+      description: |-
+        Возвращает всех пользователей, созданных с момента запуска сервиса.
+        Данные хранятся в памяти процесса: после перезапуска список пуст.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Список пользователей (может быть пустым)
+          schema:
+            $ref: '#/definitions/models.UsersResponse'
+      summary: Список пользователей
+      tags:
+      - users
+    post:
+      consumes:
+      - application/json
+      description: Создаёт пользователя и возвращает его вместе с назначенным сервером
+        идентификатором.
+      parameters:
+      - description: Данные нового пользователя
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Пользователь создан
+          schema:
+            $ref: '#/definitions/models.UserResponse'
+        "400":
+          description: Тело запроса не является корректным JSON
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Создать пользователя
+      tags:
+      - users
+  /users/{id}:
+    delete:
+      description: Удаляет пользователя по идентификатору. При успехе возвращает 204
+        без тела ответа.
+      parameters:
+      - description: Идентификатор пользователя
+        example: 1
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: Пользователь удалён, тело ответа пустое
+        "400":
+          description: Идентификатор не является числом
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Пользователь с таким идентификатором не найден
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Удалить пользователя
+      tags:
+      - users
+    get:
+      description: Возвращает одного пользователя по его идентификатору.
+      parameters:
+      - description: Идентификатор пользователя
+        example: 1
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Пользователь найден
+          schema:
+            $ref: '#/definitions/models.UserResponse'
+        "400":
+          description: Идентификатор не является числом
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Пользователь с таким идентификатором не найден
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Пользователь по идентификатору
+      tags:
+      - users
+    put:
+      consumes:
+      - application/json
+      description: Обновляет переданные поля пользователя. Поля, которых нет в теле
+        запроса, остаются без изменений.
+      parameters:
+      - description: Идентификатор пользователя
+        example: 1
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Поля, которые нужно изменить
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Пользователь обновлён
+          schema:
+            $ref: '#/definitions/models.UserResponse'
+        "400":
+          description: Идентификатор не является числом или тело запроса не является
+            корректным JSON
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Пользователь с таким идентификатором не найден
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Обновить пользователя
+      tags:
+      - users
+schemes:
+- http
+swagger: "2.0"

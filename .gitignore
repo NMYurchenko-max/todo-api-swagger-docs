@@ -1,0 +1,20 @@
+# бинарники и артефакты сборки
+*.exe
+*.test
+*.out
+api-doc-example
+
+# локальное окружение и секреты
+.env
+.env.*
+.venv/
+
+# служебные файлы ОС и редакторов
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# логи
+*.log
+_server.log
