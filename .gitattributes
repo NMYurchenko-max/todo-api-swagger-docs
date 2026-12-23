@@ -1,0 +1,10 @@
+# Единые переводы строк в репозитории: в рабочей копии и в индексе — LF.
+# Иначе Windows-редакторы превращают файлы в CRLF и diff шумит на каждой строке.
+* text=auto eol=lf
+
+# Бинарные файлы git не должен трогать
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.zip binary
