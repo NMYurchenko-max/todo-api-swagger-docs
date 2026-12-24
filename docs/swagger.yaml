@@ -30,6 +30,7 @@ definitions:
         description: Адрес электронной почты, обязательное поле, должен быть валидным
           email
         example: ivan.petrov@example.com
+        format: email
         type: string
       name:
         description: Имя пользователя, обязательное поле, до 100 символов
@@ -54,6 +55,7 @@ definitions:
       created_at:
         description: Дата и время создания задачи в формате RFC 3339
         example: "2026-12-23T10:00:00Z"
+        format: date-time
         type: string
       description:
         description: Подробное описание задачи, до 1000 символов
@@ -74,6 +76,7 @@ definitions:
       updated_at:
         description: Дата и время последнего изменения задачи в формате RFC 3339
         example: "2026-12-23T10:05:00Z"
+        format: date-time
         type: string
       user_id:
         description: Идентификатор пользователя-владельца задачи
@@ -125,6 +128,7 @@ definitions:
       email:
         description: Новый адрес электронной почты, должен быть валидным email
         example: ivan.petrov@example.org
+        format: email
         type: string
       name:
         description: Новое имя пользователя, до 100 символов
@@ -137,10 +141,12 @@ definitions:
       created_at:
         description: Дата и время создания записи в формате RFC 3339
         example: "2026-12-23T10:00:00Z"
+        format: date-time
         type: string
       email:
         description: Адрес электронной почты пользователя
         example: ivan.petrov@example.com
+        format: email
         type: string
       id:
         description: Уникальный идентификатор пользователя, назначается сервером
@@ -183,6 +189,8 @@ info:
     REST API для управления пользователями и задачами (учебный проект курса «Нейросети для разработчиков»).
     Данные хранятся в памяти процесса и теряются при перезапуске сервиса; аутентификации нет.
     Ответы при успехе приходят в конверте success/data, при ошибке — в формате error/message.
+    Ограничения полей в схемах (required, maxLength, format email) — это требования к входным данным,
+    а не проверки сервера: текущая версия обработчиков принимает значения как есть.
   license:
     name: MIT
   title: Todo API
@@ -209,6 +217,7 @@ paths:
       description: |-
         Создаёт задачу и возвращает её вместе с назначенным сервером идентификатором.
         Поле user_id сохраняется как есть: существование пользователя с таким идентификатором не проверяется.
+        Ограничения полей (обязательность, длина) указаны как требования к данным: сервер их не проверяет.
       parameters:
       - description: Данные новой задачи
         in: body
@@ -241,6 +250,8 @@ paths:
         name: id
         required: true
         type: integer
+      produces:
+      - application/json
       responses:
         "204":
           description: Задача удалена, тело ответа пустое
@@ -288,6 +299,7 @@ paths:
       description: |-
         Обновляет переданные поля задачи. Поля, которых нет в теле запроса, остаются без изменений.
         Дата изменения updated_at обновляется всегда.
+        Ограничения полей (длина) указаны как требования к данным: сервер их не проверяет.
       parameters:
       - description: Идентификатор задачи
         example: 1
@@ -338,8 +350,10 @@ paths:
     post:
       consumes:
       - application/json
-      description: Создаёт пользователя и возвращает его вместе с назначенным сервером
-        идентификатором.
+      description: |-
+        Создаёт пользователя и возвращает его вместе с назначенным сервером идентификатором.
+        Ограничения полей (обязательность, формат email, длина) указаны как требования
+        к данным: сервер их не проверяет и принимает любые значения.
       parameters:
       - description: Данные нового пользователя
         in: body
@@ -372,6 +386,8 @@ paths:
         name: id
         required: true
         type: integer
+      produces:
+      - application/json
       responses:
         "204":
           description: Пользователь удалён, тело ответа пустое
@@ -416,8 +432,10 @@ paths:
     put:
       consumes:
       - application/json
-      description: Обновляет переданные поля пользователя. Поля, которых нет в теле
-        запроса, остаются без изменений.
+      description: |-
+        Обновляет переданные поля пользователя. Поля, которых нет в теле запроса, остаются без изменений.
+        Ограничения полей (обязательность, формат email, длина) указаны как требования
+        к данным: сервер их не проверяет и принимает любые значения.
       parameters:
       - description: Идентификатор пользователя
         example: 1

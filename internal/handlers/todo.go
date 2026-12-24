@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -13,6 +14,7 @@ import (
 )
 
 type TodoHandler struct {
+	mu     sync.RWMutex
 	todos  map[int]models.Todo
 	nextID int
 }
@@ -33,6 +35,9 @@ func NewTodoHandler() *TodoHandler {
 // @Success      200 {object} models.TodosResponse "Список задач (может быть пустым)"
 // @Router       /todos [get]
 func (h *TodoHandler) ListTodos(w http.ResponseWriter, r *http.Request) {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+
 	var todos []models.Todo
 	for _, todo := range h.todos {
 		todos = append(todos, todo)
@@ -66,7 +71,10 @@ func (h *TodoHandler) GetTodo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	h.mu.RLock()
 	todo, exists := h.todos[id]
+	h.mu.RUnlock()
+
 	if !exists {
 		writeError(w, http.StatusNotFound, "not_found", "Задача не найдена")
 		return
@@ -82,6 +90,7 @@ func (h *TodoHandler) GetTodo(w http.ResponseWriter, r *http.Request) {
 // @Summary      Создать задачу
 // @Description  Создаёт задачу и возвращает её вместе с назначенным сервером идентификатором.
 // @Description  Поле user_id сохраняется как есть: существование пользователя с таким идентификатором не проверяется.
+// @Description  Ограничения полей (обязательность, длина) указаны как требования к данным: сервер их не проверяет.
 // @Tags         todos
 // @Accept       json
 // @Produce      json
@@ -96,6 +105,7 @@ func (h *TodoHandler) CreateTodo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	h.mu.Lock()
 	todo := models.Todo{
 		ID:          h.nextID,
 		UserID:      req.UserID,
@@ -107,6 +117,7 @@ func (h *TodoHandler) CreateTodo(w http.ResponseWriter, r *http.Request) {
 	}
 	h.todos[h.nextID] = todo
 	h.nextID++
+	h.mu.Unlock()
 
 	log.Printf("Создана новая задача: %+v", todo)
 
@@ -120,6 +131,7 @@ func (h *TodoHandler) CreateTodo(w http.ResponseWriter, r *http.Request) {
 // @Summary      Обновить задачу
 // @Description  Обновляет переданные поля задачи. Поля, которых нет в теле запроса, остаются без изменений.
 // @Description  Дата изменения updated_at обновляется всегда.
+// @Description  Ограничения полей (длина) указаны как требования к данным: сервер их не проверяет.
 // @Tags         todos
 // @Accept       json
 // @Produce      json
@@ -142,6 +154,9 @@ func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "bad_request", "Невалидный запрос")
 		return
 	}
+
+	h.mu.Lock()
+	defer h.mu.Unlock()
 
 	todo, exists := h.todos[id]
 	if !exists {
@@ -172,6 +187,7 @@ func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 // @Summary      Удалить задачу
 // @Description  Удаляет задачу по идентификатору. При успехе возвращает 204 без тела ответа.
 // @Tags         todos
+// @Produce      json
 // @Param        id path int true "Идентификатор задачи" example(1)
 // @Success      204 "Задача удалена, тело ответа пустое"
 // @Failure      400 {object} models.ErrorResponse "Идентификатор не является числом"
@@ -184,6 +200,9 @@ func (h *TodoHandler) DeleteTodo(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "bad_request", "Неверный ID")
 		return
 	}
+
+	h.mu.Lock()
+	defer h.mu.Unlock()
 
 	if _, exists := h.todos[id]; !exists {
 		writeError(w, http.StatusNotFound, "not_found", "Задача не найдена")

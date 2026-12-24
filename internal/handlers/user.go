@@ -89,6 +89,8 @@ func (h *UserHandler) GetUser(w http.ResponseWriter, r *http.Request) {
 // CreateUser godoc
 // @Summary      Создать пользователя
 // @Description  Создаёт пользователя и возвращает его вместе с назначенным сервером идентификатором.
+// @Description  Ограничения полей (обязательность, формат email, длина) указаны как требования
+// @Description  к данным: сервер их не проверяет и принимает любые значения.
 // @Tags         users
 // @Accept       json
 // @Produce      json
@@ -125,6 +127,8 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 // UpdateUser godoc
 // @Summary      Обновить пользователя
 // @Description  Обновляет переданные поля пользователя. Поля, которых нет в теле запроса, остаются без изменений.
+// @Description  Ограничения полей (обязательность, формат email, длина) указаны как требования
+// @Description  к данным: сервер их не проверяет и принимает любые значения.
 // @Tags         users
 // @Accept       json
 // @Produce      json
@@ -176,6 +180,7 @@ func (h *UserHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
 // @Summary      Удалить пользователя
 // @Description  Удаляет пользователя по идентификатору. При успехе возвращает 204 без тела ответа.
 // @Tags         users
+// @Produce      json
 // @Param        id path int true "Идентификатор пользователя" example(1)
 // @Success      204 "Пользователь удалён, тело ответа пустое"
 // @Failure      400 {object} models.ErrorResponse "Идентификатор не является числом"

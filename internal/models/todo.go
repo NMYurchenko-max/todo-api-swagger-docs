@@ -15,9 +15,9 @@ type Todo struct {
 	// Признак выполнения задачи
 	Done bool `json:"done" example:"false"`
 	// Дата и время создания задачи в формате RFC 3339
-	CreatedAt time.Time `json:"created_at" example:"2026-12-23T10:00:00Z"`
+	CreatedAt time.Time `json:"created_at" format:"date-time" example:"2026-12-23T10:00:00Z"`
 	// Дата и время последнего изменения задачи в формате RFC 3339
-	UpdatedAt time.Time `json:"updated_at" example:"2026-12-23T10:05:00Z"`
+	UpdatedAt time.Time `json:"updated_at" format:"date-time" example:"2026-12-23T10:05:00Z"`
 }
 
 // CreateTodoRequest — тело запроса на создание задачи.
